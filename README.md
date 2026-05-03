@@ -1,0 +1,79 @@
+# ai-sdlc
+
+An AI-DLC framework for a 3-discipline team (Backend + Android + iOS) that produces enough specification during **Inception** for all three platforms to build **in parallel** without blocking each other.
+
+Inspired by [AWS's AI-Driven Development Life Cycle](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) and [Matt Pocock's Skills For Real Engineers](https://github.com/mattpocock/skills).
+
+## The keystone idea
+
+The single most expensive bottleneck on a 3-discipline team is **sequential blocking**: mobile waits for BE, BE waits for spec, spec waits for someone to write it down. AI-SDLC's Inception phase exists to break that chain by producing one artifact: an **API contract** clear enough that BE, Android, and iOS can pick up independently-grabbable issues on day one.
+
+## Phases
+
+| Phase | Status | Purpose |
+|---|---|---|
+| **Inception** | Built (v0.1) | Intent → specs that unblock parallel work |
+| Construction | Not built | Implement using existing per-stack skills |
+| Operations | Not built | Deploy, monitor, incident |
+
+Only Inception is implemented. Construction and Operations are intentionally out of scope until Inception proves itself.
+
+## Repo layout produced by Inception
+
+Each feature gets its own dated folder under `inception/`. The project-wide `CONTEXT.md` lives at the project root and grows across features.
+
+```
+<project root>/
+├── CONTEXT.md                              ← project-wide, shared across features
+└── inception/
+    ├── <YYMMDD-HHMM-feature-slug>/         ← one folder per feature
+    │   ├── _index.md                       ← parallel-work plan (wave grouping)
+    │   ├── PRD.md                          ← what we're building and why
+    │   ├── api-contract.md                 ← endpoints, payloads (or "no BE work")
+    │   ├── decisions.md                    ← ADR-lite log to ratify
+    │   ├── out-of-scope.md                 ← explicit non-goals
+    │   ├── open-questions.md               ← empty file = phase done
+    │   └── issues/
+    │       ├── backend/*.md                ← only if BE involved
+    │       ├── android/*.md                ← only if Android in project
+    │       └── ios/*.md                    ← only if iOS in project
+    └── <next-feature>/
+        └── …
+```
+
+Folder name format: `YYMMDD-HHMM-feature-slug`. Date prefix gives chronological sort and prevents collisions. Each issue carries acceptance criteria so "done" is testable.
+
+**Obsidian-friendly by default.** All artifacts use YAML frontmatter, wikilinks, tags, and callouts — vanilla Obsidian, no plugins. Drop the project folder into an Obsidian vault and you get a Properties panel, backlinks, graph view, and tag pane for free. The `_index.md` per feature is the headline artifact — it groups issues into dependency **waves** so 2+ devs in the same lane can pick up day-1 issues in parallel.
+
+## How it works (the loop)
+
+Inception is a **driver + mob** loop:
+
+1. **Driver** (one person) runs `/inception` with their agent. The agent grills them, produces a draft PRD, CONTEXT updates, api-contract, issues — and parks anything the driver can't answer in `open-questions.md`.
+2. **Mob review** — the whole team (BE + Android + iOS) reads the drafts and answers open questions. Decisions land in `decisions.md`.
+3. **Loop** — driver re-runs `/inception` with the mob's answers. New questions surface. Repeat.
+4. **Done** when `open-questions.md` is empty *and* every issue has acceptance criteria *and* (if BE involved) the api-contract has no `TBD`s.
+
+See [docs/inception-loop.md](./docs/inception-loop.md) for details.
+
+## Installation
+
+This is a Claude Code plugin. From a Claude Code session:
+
+```
+/plugin install <path-to-this-repo>
+```
+
+Then in any project repo:
+
+```
+/inception
+```
+
+## Why three artifacts and not one giant spec?
+
+- **PRD** is *intent* — readable by non-engineers, stable across iterations.
+- **CONTEXT.md** is *language* — terminology, domain entities, data model. Reused across many features.
+- **api-contract.md** is *interface* — the precise shape that decouples BE from mobile.
+
+Mixing them produces a giant doc nobody reads. Separating them lets each artifact have one job and one audience.

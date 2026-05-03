@@ -1,0 +1,8 @@
+{
+  "name": "ai-sdlc",
+  "version": "0.1.0",
+  "description": "AI-DLC framework for BE + Android + iOS teams. Inception phase produces specs (PRD, CONTEXT, API contract, per-platform issues) that unblock parallel work.",
+  "skills": [
+    "skills/inception"
+  ]
+}
