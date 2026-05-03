@@ -4,6 +4,8 @@ An AI-DLC framework for a 3-discipline team (Backend + Android + iOS) that produ
 
 Inspired by [AWS's AI-Driven Development Life Cycle](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) and [Matt Pocock's Skills For Real Engineers](https://github.com/mattpocock/skills).
 
+**Companion repo:** [inception-mcp](https://github.com/NguyenKhacPhuc/inception-mcp) — a remote MCP server that publishes the Inception artifacts to GitHub Issues + repo markdown, so multiple dev agents can pick up unblocked work in parallel without cloning the inception folder. Optional but recommended once the team grows past one driver.
+
 ## The keystone idea
 
 The single most expensive bottleneck on a 3-discipline team is **sequential blocking**: mobile waits for BE, BE waits for spec, spec waits for someone to write it down. AI-SDLC's Inception phase exists to break that chain by producing one artifact: an **API contract** clear enough that BE, Android, and iOS can pick up independently-grabbable issues on day one.
@@ -69,6 +71,19 @@ Then in any project repo:
 ```
 /inception
 ```
+
+## Publishing to GitHub (optional)
+
+After the mob signs off on the Inception artifacts, push them to GitHub via the [inception-mcp](https://github.com/NguyenKhacPhuc/inception-mcp) server:
+
+```bash
+# from the inception-mcp checkout, with MCP_URL + MCP_TOKEN set:
+bun src/cli/publish.ts /path/to/your-project/inception/<feature-slug>
+```
+
+This commits the markdown files to the target repo and creates real GitHub issues with labels and `Blocked by:` linkage. After publishing, multiple dev agents can pick up unblocked work in parallel via the MCP — see the [inception-mcp README](https://github.com/NguyenKhacPhuc/inception-mcp#daily-flow-for-devs) for the daily loop.
+
+You can skip this entirely if you're a solo driver and prefer to keep the artifacts as files in your repo.
 
 ## Why three artifacts and not one giant spec?
 
